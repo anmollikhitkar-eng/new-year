@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Happy New Year 2027</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #0b0b12;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .app {
+    width: 100%;
+    max-width: 420px;
+    height: 100vh;
+    max-height: 820px;
+    position: relative;
+    background: radial-gradient(circle at top, #1d1633, #0b0b12 70%);
+    overflow: hidden;
+  }
+  .screen {
+    position: inset;
+    inset: 0;
+    position: absolute;
+    padding: 24px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 18px;
+  }
+  .screen.active { display: flex; }
+  .btn {
+    background: #ff4d79;
+    color: #fff;
+    border: 0;
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  /* Polaroid deck */
+  .deck {
+    position: relative;
+    width: 280px;
+    height: 360px;
+    touch-action: pan-y;
+    z-index: 2;
+  }
+  .card {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    color: #111;
+    padding: 12px 12px 44px;
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45);
+    transition: transform .25s ease, opacity .25s ease;
+    user-select: none;
+  }
+  .card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+
+  /* Envelope */
+  .envelope {
+    width: 270px;
+    background: #fff6f8;
+    color: #222;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.4);
+    cursor: pointer;
+    z-index: 2;
+  }
+  .letter {
+    display: none;
+    margin-top: 14px;
+    text-align: left;
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .envelope.open .letter { display: block; }
+  .tag { z-index: 2; font-size: 14px; opacity: .85; }
+</style>
+</head>
+<body>
+<div class="app">
+  <canvas id="fx"></canvas>
+
+  <!-- 1. Journey -->
+  <section class="screen active" id="s1">
+    <div class="tag">Me ♥ You → 2027</div>
+    <svg viewBox="0 0 320 220" width="300" style="z-index:2">
+      <path d="M20,190 Q110,40 170,120 T300,35" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-dasharray="8 8"/>
+      <circle id="dotA" cx="20" cy="190" r="9" fill="#ff4d79"/>
+      <circle id="dotB" cx="20" cy="190" r="9" fill="#ffd166"/>
+      <text x="255" y="28" fill="#fff" font-size="22" font-weight="700">2027</text>
+    </svg>
+    <button class="btn" onclick="go(2)">आगे चलें</button>
+  </section>
+
+  <!-- 2. Welcome -->
+  <section class="screen" id="s2">
+    <h1 style="font-size:34px;z-index:2">WELCOME 2027</h1>
+    <p style="z-index:2">Happy New Year! हमारी सबसे प्यारी यादें ✨</p>
+    <button class="btn" onclick="go(3)">यादें देखें</button>
+  </section>
+
+  <!-- 3. Polaroid Memories -->
+  <section class="screen" id="s3">
+    <div class="tag">फ़ोटो को बाएँ या दाएँ स्वाइप करें</div>
+    <div class="deck" id="deck"></div>
+    <button class="btn" onclick="go(4)">ख़त खोलें</button>
+  </section>
+
+  <!-- 4. Letter -->
+  <section class="screen" id="s4">
+    <div class="envelope" id="env" onclick="this.classList.toggle('open')">
+      <strong>💌 Letter for You (टैप करें)</strong>
+      <div class="letter">
+        नया साल 2027 हमारे लिए और भी ख़ूबसूरत यादें लेकर आए। हर सफ़र में तुम्हारा साथ मेरी सबसे बड़ी ताक़त है।
+        <br><br>— तुम्हारा अपना
+      </div>
+    </div>
+    <button class="btn" onclick="go(5)">आख़िरी सरप्राइज़</button>
+  </section>
+
+  <!-- 5. Heart Finale -->
+  <section class="screen" id="s5">
+    <h2 style="z-index:2">Forever 2027 ♥</h2>
+    <button class="btn" onclick="go(1)">Watch again</button>
+  </section>
+</div>
+
+<script>
+const photos = [
+  "1000669858.png","1000669859.png","1000669860.png","1000669862.png",
+  "1000669863.png","1000669864.png","1000669866.png","1000669855.png",
+  "1000669857.png","1000669856.png"
+];
+
+function go(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s' + n).classList.add('active');
+}
+
+// Build swipeable polaroids
+const deck = document.getElementById('deck');
+photos.forEach((src, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.zIndex = photos.length - i;
+  card.style.transform = `rotate(${(i % 2 ? 1 : -1) * (i * 1.5)}deg)`;
+  card.innerHTML = `<img src="${src}" alt="Memory ${i+1}">`;
+  let startX = 0;
+  card.addEventListener('pointerdown', e => { startX = e.clientX; card.setPointerCapture(e.pointerId); });
+  card.addEventListener('pointerup', e => {
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 60) {
+      card.style.transform = `translateX(${dx > 0 ? 420 : -420}px) rotate(${dx > 0 ? 20 : -20}deg)`;
+      card.style.opacity = '0';
+      setTimeout(() => card.remove(), 250);
+    }
+  });
+  deck.appendChild(card);
+});
+
+// Simple fireworks / heart particles
+const canvas = document.getElementById('fx');
+const ctx = canvas.getContext('2d');
+function resize(){ canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; }
+resize(); addEventListener('resize', resize);
+
+const particles = Array.from({length: 70}, () => ({
+  x: Math.random() * 400, y: Math.random() * 700,
+  vx: (Math.random() - .5) * 1.5, vy: (Math.random() - .5) * 1.5,
+  c: ['#ff4d79','#ffd166','#72efdd'][Math.floor(Math.random()*3)]
+}));
+(function loop(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for (const p of particles) {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+    ctx.fillStyle = p.c;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI*2); ctx.fill();
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
